@@ -118,6 +118,14 @@ final class CertificateGenerator
             throw new SigningException('State or province name must not be empty');
         }
 
+        // BORICA parses the CSR subject as Windows-1251 and rejects any field
+        // containing non-ASCII bytes. Cyrillic city/company names are the usual
+        // culprit and the portal only reports the failure after upload.
+        self::assertLatin($commonName, 'Common name');
+        self::assertLatin($organizationName, 'Organization name');
+        self::assertLatin($localityName, 'Locality name');
+        self::assertLatin($stateOrProvinceName, 'State or province name');
+
         if (!filter_var($emailAddress, FILTER_VALIDATE_EMAIL)) {
             throw new SigningException('A valid email address is required');
         }
@@ -128,6 +136,20 @@ final class CertificateGenerator
 
         if ($keyBits < 2048) {
             throw new SigningException('Key size must be at least 2048 bits');
+        }
+    }
+
+    /**
+     * Reject anything outside printable ASCII. Transliterating silently would put
+     * an altered legal name into a production certificate, so the caller must
+     * supply the Latin spelling explicitly.
+     */
+    private static function assertLatin(string $value, string $label): void
+    {
+        if (!preg_match('/^[\x20-\x7E]+$/', $value)) {
+            throw new SigningException(
+                "{$label} must contain only Latin characters — BORICA rejects the CSR otherwise. Received: \"{$value}\""
+            );
         }
     }
 }

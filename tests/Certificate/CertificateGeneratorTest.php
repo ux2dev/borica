@@ -219,6 +219,54 @@ test('throws on empty state', function () {
     );
 })->throws(SigningException::class, 'State or province name must not be empty');
 
+test('throws on Cyrillic locality', function () {
+    CertificateGenerator::generate(
+        terminalId: 'V1800001',
+        environment: Environment::Production,
+        commonName: 'merchantdomain.bg',
+        organizationName: 'Test',
+        localityName: 'София',
+        stateOrProvinceName: 'Sofia',
+        emailAddress: 'admin@test.bg',
+    );
+})->throws(SigningException::class, 'Locality name must contain only Latin characters');
+
+test('throws on Cyrillic state', function () {
+    CertificateGenerator::generate(
+        terminalId: 'V1800001',
+        environment: Environment::Production,
+        commonName: 'merchantdomain.bg',
+        organizationName: 'Test',
+        localityName: 'Sofia',
+        stateOrProvinceName: 'София-град',
+        emailAddress: 'admin@test.bg',
+    );
+})->throws(SigningException::class, 'State or province name must contain only Latin characters');
+
+test('throws on Cyrillic organization name', function () {
+    CertificateGenerator::generate(
+        terminalId: 'V1800001',
+        environment: Environment::Production,
+        commonName: 'merchantdomain.bg',
+        organizationName: 'МАРАШЛЯН ЕООД',
+        localityName: 'Sofia',
+        stateOrProvinceName: 'Sofia',
+        emailAddress: 'admin@test.bg',
+    );
+})->throws(SigningException::class, 'Organization name must contain only Latin characters');
+
+test('throws on non-ASCII punctuation in organization name', function () {
+    CertificateGenerator::generate(
+        terminalId: 'V1800001',
+        environment: Environment::Production,
+        commonName: 'merchantdomain.bg',
+        organizationName: '„Test“ Ltd.',
+        localityName: 'Sofia',
+        stateOrProvinceName: 'Sofia',
+        emailAddress: 'admin@test.bg',
+    );
+})->throws(SigningException::class, 'Organization name must contain only Latin characters');
+
 test('throws on invalid email', function () {
     CertificateGenerator::generate(
         terminalId: 'V1800001',

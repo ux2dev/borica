@@ -9,7 +9,9 @@ use Ux2Dev\Borica\Exception\SigningException;
 
 final class BoricaPublicKeys
 {
-    // MPI_OW_APGW_D_2026 - APGW TEST public key for response verification
+    // APGW TEST public key for response verification. Same key pair across the
+    // MPI_OW_APGW_D_2026 and _D_2029 certificates — BORICA re-issued the 2029
+    // certs from the existing keys, so this constant survives the rollover.
     private const TEST = '-----BEGIN PUBLIC KEY-----
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAya0nWBwWR19j/B8STchu
 oADV295eP0nd0I3KWIeiiiPV4+xfzqOVguKOt086BrIRLAfTU46dURtwX3PaqiJw
@@ -20,7 +22,8 @@ W+/Z5hvokGWEdf6Fmyz+gA3G+pgVIbiTovW2SgPBy0H6runURtYS6oM3FhPRGJ2Q
 uQIDAQAB
 -----END PUBLIC KEY-----';
 
-    // MPI_OW_APGW_P_2026 - APGW PRODUCTION public key for response verification
+    // APGW PRODUCTION public key for response verification. Same key pair across
+    // MPI_OW_APGW_P_2026 and _P_2029 (valid to 2029-08-24).
     private const PRODUCTION = '-----BEGIN PUBLIC KEY-----
 MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8oqRwrBQKZdO+VPoDHFf
 5giPRQkObyvXM8wDDm+kIPhC4gIR8Ch9sFZlQxa8ZE3cCDMsAviub6+RvTtkqy1p
